@@ -2,7 +2,7 @@
 
 Exact McNemar for paired binary outcomes: on the discordant pairs only
 (b_A=1,b_B=0 vs b_A=0,b_B=1), under H0 the count of one type is
-Binomial(n_discordant, 0.5). Two-sided exact p from the binomial tail.
+Binomial(b + c, 0.5). Two-sided exact p from the binomial tail.
 
 bootstrap_ci: percentile CI for a mean rate over paired trial records.
 
