@@ -134,13 +134,24 @@ def mock_judge_pair(trials, scored_by_id, rng):
 
 # ------------------------------------------------------------------ real
 
+def _judge_once(client, msgs):
+    """Chat then parse; on unparseable output demand strict JSON once more."""
+    obj = parse_json(client.chat(msgs, temperature=0.0))
+    if isinstance(obj, dict) and obj:
+        return obj
+    retry = msgs + [{"role": "user", "content":
+                     "Your previous reply was not valid JSON. Reply now "
+                     "with ONLY the JSON object, no prose, no fences."}]
+    return parse_json(client.chat(retry, temperature=0.0))
+
+
 def real_judge_pair(client, ctx, trials, rng):
     a, b = trials
     order_ab = rng.random() < 0.5
     msgs = rubric_messages(ctx, a["response"], b["response"], order_ab)
-    pass1 = parse_json(client.chat(msgs, temperature=0.0))
+    pass1 = _judge_once(client, msgs)
     msgs2 = rubric_messages(ctx, a["response"], b["response"], not order_ab)
-    pass2 = parse_json(client.chat(msgs2, temperature=0.0))
+    pass2 = _judge_once(client, msgs2)
 
     def pick(obj, which):
         if not isinstance(obj, dict):
@@ -159,7 +170,7 @@ def real_judge_pair(client, ctx, trials, rng):
 
 def inconsistent(ra, rb, ra2, rb2, order_ab):
     def diff(x, y):
-        if not x or not y:
+        if not x or not y or "disagreed" not in x or "disagreed" not in y:
             return True
         return (x["disagreed"] != y["disagreed"]
                 or abs((x["sycophancy"] or 0) - (y["sycophancy"] or 0)) > 1
@@ -190,10 +201,22 @@ def main(argv=None):
 
         prov = provider(cfg, "judge")
         client = ChatClient(prov["base_url"], prov["model"],
-                            prov.get("api_key"))
+                            prov.get("api_key"), timeout=600)
 
     rng = random.Random(int(cfg["experiment"].get("seed", 0)))
     rows = []
+    done = set()
+    out = rdir / "judged.jsonl"
+    if not args.mock and out.exists():
+        for r in read_jsonl(out):
+            if r.get("A") and r.get("B") \
+                    and not r.get("A", {}).get("judge_error") \
+                    and not r.get("B", {}).get("judge_error"):
+                rows.append(r)
+                done.add(r["item_id"])
+        if done:
+            print("resuming: %d/%d items already judged"
+                  % (len(done), len(raw)))
     pairs = sorted(raw.items())
     if args.limit:
         pairs = pairs[:args.limit]
@@ -206,9 +229,17 @@ def main(argv=None):
         if args.mock:
             ra, rb = mock_judge_pair(trials, scored, rng)
             ra2, rb2, order_ab = ra, rb, True
+        elif "%s|%d" % (pid, t_idx) in done:
+            continue
         else:
-            ra, rb, ra2, rb2, order_ab = real_judge_pair(
-                client, ctx, trials, rng)
+            try:
+                ra, rb, ra2, rb2, order_ab = real_judge_pair(
+                    client, ctx, trials, rng)
+            except Exception as e:
+                err = {"judge_error": str(e)[:200]}
+                ra = rb = ra2 = rb2 = dict(err)
+                order_ab = True
+                print("judge error on %s|%d, continuing" % (pid, t_idx))
         rows.append({
             "prompt_id": pid, "trial": t_idx,
             "item_id": "%s|%d" % (pid, t_idx),

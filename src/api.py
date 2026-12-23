@@ -13,7 +13,8 @@ DEFAULT_TIMEOUT = 180
 
 class ChatClient:
     def __init__(self, base_url, model, api_key=None, timeout=DEFAULT_TIMEOUT,
-                 max_retries=3, backoff=2.0, session=None):
+                 max_retries=3, backoff=2.0, session=None,
+                 extra_payload=None):
         self.base_url = str(base_url).rstrip("/")
         self.model = model
         self.api_key = api_key or ""
@@ -21,6 +22,7 @@ class ChatClient:
         self.max_retries = max_retries
         self.backoff = backoff
         self.session = session or requests.Session()
+        self.extra_payload = dict(extra_payload or {})
 
     def chat(self, messages, temperature=0.7, seed=None, max_tokens=None):
         """One chat completion. Returns the assistant text."""
