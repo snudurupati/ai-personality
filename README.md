@@ -2,7 +2,7 @@
 
 One personality, every session, every project.
 
-DSH gives each project its own instructions file (`AGENTS.md`), which is right for project rules and wrong for *you*: your voice, your taste, your dislike of fluff. Those should not be restated per repo. This bundle injects one personality overlay into the system prompt of every session on the machine.
+DeepSeek Harness gives each project its own instructions file (`AGENTS.md`), which is right for project rules and wrong for *you*: your voice, your taste, your dislike of fluff. Those should not be restated per repo. This bundle injects one personality overlay into the system prompt of every session on the machine.
 
 ## What it does
 
