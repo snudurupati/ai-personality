@@ -1,0 +1,16 @@
+# Bundle patch: inserts the personality injector plugin into every session.
+# A relative `path` below resolves against this package directory, so the
+# default travels with the repo on every machine. To point the overlay at a
+# synced file instead (for example inside your vault), add a row override in
+# your profile patch layer:
+#
+#   - id: personality-injector
+#     name: '@local/dsh-personality'
+#     config:
+#       path: /absolute/path/to/Universal-Personality.md
+- insert:
+    - id: personality-injector
+      name: '@local/dsh-personality'
+      config:
+        path: universal-personality.md
+        order: 10250

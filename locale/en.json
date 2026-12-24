@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Personality injector",
+    "description": "Reads a personality overlay file and adds it to the system prompt of every session, so the same voice and judgment apply across all projects. Point the path config at a synced file to keep one personality on every machine."
+  }
+}
