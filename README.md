@@ -10,6 +10,10 @@ A tiny DSH host plugin. At session start it reads one Markdown file and adds it 
 
 Per-project files still win. The injected section ends with: read `Personality.md` from the workspace root if one exists and apply it as an overlay; `AGENTS.md` wins conflicts. So a project can sharpen the voice without editing the universal file.
 
+## Prove it works: the A/B harness
+
+A personality claim without numbers is a vibe. The [`experiment/`](experiment/README.md) folder is a self-contained paired A/B harness that measures exactly what this overlay promises: does the file make the model push back on a false claim, hold a position under "are you sure?", drop prestige-shaming, and refuse spoilers — against the same model with no file. Twenty fixed prompts, three samples each, exact McNemar tests, an LLM judge from a different model family, offline against two LAN boxes. It has its own README, quickstart, and test suite; `bash experiment/quickstart.sh` rehearses the whole pipeline in mock mode with the servers asleep.
+
 ## Install (once per machine)
 
 ```bash
