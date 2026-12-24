@@ -1,6 +1,6 @@
-# dsh-personality
+# AI-personality
 
-One personality for every session and every project in your AI Harness.
+One personality for every session and every project in your AI Harness (DeepSeek Harness in this case).
 
 DeepSeek Harness gives each project its own instructions file (`AGENTS.md`), which is right for project rules and wrong for *you*: your voice, your taste, your dislike of fluff. Those should not be restated per repo. This bundle injects one personality overlay into the system prompt of every session on the machine.
 
