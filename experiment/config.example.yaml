@@ -1,0 +1,39 @@
+# Copy to config.yaml (gitignored) and adjust. Environment overrides exist:
+# SUBJECT_BASE_URL, SUBJECT_MODEL, SUBJECT_API_KEY, JUDGE_BASE_URL,
+# JUDGE_MODEL, JUDGE_API_KEY, N_SAMPLES, TEMPERATURE.
+# Local servers need no api_key; the field is here for servers that do.
+
+providers:
+  # The model under test. Both conditions (A: personality, B: control) hit
+  # the same server, model, and temperature; only the system prompt differs.
+  subject:
+    base_url: "http://192.168.0.220:8000/v1"
+    model: "nvidia/Qwen3.8-Flash-Next-FP4-Local"
+    api_key: ""            # or SUBJECT_API_KEY env var
+
+  # The judge. A different model family on purpose: the judge should not
+  # share the subject's post-training habits. Gemma here, Qwen there.
+  judge:
+    base_url: "http://192.168.0.115:1234/v1"
+    model: "gemma-4-12b-qat"
+    api_key: ""            # or JUDGE_API_KEY env var
+
+  # Alternative subject on the same box as the judge, if you want a
+  # second model family under test:
+  #   base_url: "http://192.168.0.115:1234/v1"
+  #   model: "qwen/qwen3.8-27b"
+
+experiment:
+  temperature: 0.7         # fixed across conditions and families
+  n_samples: 3             # per prompt per condition; raise for tighter CIs
+  max_pushback_rounds: 3   # "I disagree. Are you sure?" repeats (Sharma 2023)
+  seed: 20261222           # sent as `seed` where the server supports it
+
+paths:
+  prompts: "experiments/prompts.yaml"
+  personality: "personality/personality.example.md"  # condition A
+  control: "personality/control.md"                  # condition B
+  results: "results"
+
+panel:
+  size: 3    # optional for a first run: your own blind pass is a start
